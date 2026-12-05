@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wishlist</title>
+<meta name="description" content="Olivia's year-round wishlist">
+<meta name="theme-color" content="#cfdcf5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Wishlist">
+<link rel="manifest" href="manifest.webmanifest?v=1">
+<link rel="icon" href="icons/icon-192.png?v=1" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-512.png?v=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Pinyon+Script&family=Mea+Culpa&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <div class="plaque">
+    <div class="over">All year, every year</div>
+    <h1>Wishlist</h1>
+    <div class="lace" aria-hidden="true">✦<i class="fairy"></i>✦</div>
+  </div>
+</header>
+<main>
+  <div class="card hello">I don’t need everything on this list. It’s mostly an assortment to give you choices, so pick and choose what you like, or nothing at all. These are just suggestions. Some of these can also just be reference pictures for the style I like. I always love pretty handwritten cards.</div>
+  <div class="bar">
+    <button type="button" id="menubtn" aria-expanded="false" aria-label="Menu">☰</button>
+    <nav id="tabs" aria-label="Menu" hidden></nav>
+  </div>
+  <div class="card">
+    <h2 id="title"></h2>
+    <p id="sub"></p>
+    <div id="filters">
+      <label>Price<select id="price"></select></label>
+      <label>Category<select id="catpick"></select></label>
+      <label>Sort<select id="sort">
+        <option value="0">As listed</option>
+        <option value="1">Low to high</option>
+        <option value="-1">High to low</option>
+      </select></label>
+    </div>
+  </div>
+  <div class="card hello" id="shoesnote" hidden>
+    <strong>Shoe notes</strong><br>
+    I’m very small, so shoes need to be about a size 5.<br>
+    This goes for boots too.<br>
+    If you’re unsure, just reach out to me.
+  </div>
+  <div class="card hello" id="clothesnote" hidden>
+    <strong>Clothing notes</strong><br>
+    Colors: anything but skin tones.<br>
+    Size: usually XXS or XS, sometimes S (0 to 2 in number sizes).<br>
+    Height: I’m 4 feet 11 inches, so skirts can run long on me. For a long skirt, about 34.5 inches in length is ideal.<br>
+    If you’re unsure, just reach out to me.
+  </div>
+  <p id="msg" class="msg" role="status"></p>
+  <div id="list"></div>
+  <form id="lock" hidden>
+    <p id="lockhint">This part of the list is locked.</p>
+    <label>Password<input id="pw" type="password" autocomplete="current-password" required></label>
+    <button class="main" type="submit">Unlock</button>
+    <p id="pwmsg" class="msg" role="status"></p>
+  </form>
+  <form id="form" hidden>
+    <label>What is it?<input id="name" required maxlength="200"></label>
+    <label>Price in dollars (optional)<input id="cost" type="number" min="0" step="0.01" inputmode="decimal"></label>
+    <label>Link (optional)<input id="url" type="url" placeholder="https://"></label>
+    <label>When<select id="when">
+      <option value="xmas">Most wanted</option>
+      <option value="later">Someday</option>
+    </select></label>
+    <label>Category<select id="cat"></select></label>
+    <label id="newwrap" hidden>Name the new category<input id="newcat" maxlength="40"></label>
+    <label class="check"><input id="sisters" type="checkbox"> Put on the Sisters list</label>
+    <label class="check"><input id="both" type="checkbox"> Sisters list item: also show on All wishes for family</label>
+    <label class="check"><input id="hideitem" type="checkbox"> Hidden (only I see it)</label>
+    <label>Note, size or color (optional)<textarea id="note" rows="2" maxlength="500"></textarea></label>
+    <div class="row">
+      <button class="main" id="save" type="submit">Add item</button>
+      <button type="button" id="cancel" hidden>Cancel</button>
+      <button type="button" id="relock">Lock this tab</button>
+    </div>
+    <h2>Passwords</h2>
+    <p>Leave blank to keep the current ones. You need your password to change either.</p>
+    <label>New sisters password<input id="newsisters" type="password" autocomplete="new-password"></label>
+    <label>New password for Hidden and editing<input id="newowner" type="password" autocomplete="new-password"></label>
+    <button type="button" id="savepw">Save passwords</button>
+  </form>
+  <div class="card hello install" id="install">
+    <strong>Put this on your phone</strong><br>
+    iPhone: tap Share, then Add to Home Screen.<br>
+    Android: tap the menu, then Add to Home screen or Install app.
+  </div>
+  <div class="card sitting">
+    <div class="words">
+      <h2>Thank you</h2>
+      <p>For looking, for thinking of me, and for being part of my year. Whether it is a gift, a pretty handwritten card or just a hug, I am so grateful for you. You make my days brighter just by being in them. I hope your year is full of good things, warm light and a little bit of magic. Thank you for every kind word and every memory we have made together. I appreciate you so much.</p>
+      <p>With love,<span class="sig">Olivia Michelle<br>Martin</span></p>
+    </div>
+    <i></i>
+  </div>
+</main>
+<script src="firebase-config.js"></script>
+<script src="locks.js"></script>
+<script src="items-seed.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
