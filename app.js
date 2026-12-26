@@ -1,8 +1,9 @@
 var TABS = [
-  { k: 'all', label: 'All wishes', c: '#f6d9ea', tint: '#cfdcf5', title: 'All my wishes', sub: 'Most wanted and someday.', f: function (i) { return !i.picked && (!i.sisters || i.both); } },
-  { k: 'wanted', label: 'Most wanted', c: '#e99ace', tint: '#f6d9ea', title: 'Most wanted', sub: 'What I would love most right now.', f: function (i) { return !i.picked && (!i.sisters || i.both) && i.when === 'xmas'; } },
-  { k: 'later', label: 'Someday', c: '#c3b4e6', tint: '#e2dbf4', title: 'Someday', sub: 'Would love these, but they can wait.', f: function (i) { return !i.picked && (!i.sisters || i.both) && i.when === 'later'; } },
-  { k: 'sisters', label: 'Sisters', c: '#7f9fe0', tint: '#d3e2f7', title: 'For my sisters', sub: 'You two know me best.', f: function (i) { return !!i.sisters; } },
+  { k: 'all', label: 'All wishes', c: '#f6d9ea', tint: '#cfdcf5', title: 'All my wishes', sub: 'Most wanted and someday.', f: function (i) { return !i.picked && !i.granted && (!i.sisters || i.both); } },
+  { k: 'wanted', label: 'Most wanted', c: '#e99ace', tint: '#f6d9ea', title: 'Most wanted', sub: 'What I would love most right now.', f: function (i) { return !i.picked && !i.granted && (!i.sisters || i.both) && i.when === 'xmas'; } },
+  { k: 'later', label: 'Someday', c: '#c3b4e6', tint: '#e2dbf4', title: 'Someday', sub: 'Would love these, but they can wait.', f: function (i) { return !i.picked && !i.granted && (!i.sisters || i.both) && i.when === 'later'; } },
+  { k: 'sisters', label: 'Sisters', c: '#7f9fe0', tint: '#d3e2f7', title: 'For my sisters', sub: 'You two know me best.', f: function (i) { return !!i.sisters && !i.granted; } },
+  { k: 'granted', label: 'Granted', c: '#8fb8b0', tint: '#d7ebe6', title: 'Granted wishes', sub: 'Only you see this list.', f: function (i) { return !!i.granted; } },
   { k: 'hidden', label: 'Hidden', c: '#9aa3b5', tint: '#e3e6ee', title: 'Hidden', sub: 'Only you see this list.' },
   { k: 'me', label: 'Just me', c: '#d97fc0', tint: '#eadcf0', title: 'Just for me', sub: 'Add or remove things on the list.' }
 ];
@@ -30,8 +31,12 @@ function canSeeSisters() { return unlocked.sisters || unlocked.owner; }
 function canSeeHidden() { return unlocked.owner; }
 function needsLock(k) {
   if (k === 'sisters') return !canSeeSisters();
-  if (k === 'hidden' || k === 'me') return !canSeeHidden();
+  if (k === 'hidden' || k === 'granted' || k === 'me') return !canSeeHidden();
   return false;
+}
+function copyItem(x) {
+  var c = {}; for (var k in x) c[k] = x[k];
+  return c;
 }
 
 function allCats() {
@@ -160,7 +165,7 @@ function initCloud() {
 
 function card(i) {
   var c = el('article', '', 'item ' + (i.sisters && (!i.both || tab === 'sisters') ? 's' : i.when === 'later' ? 'l' : 'w'));
-  c.appendChild(i.picked ? el('span', 'Picked', 'badge') : el('span', i.price === null ? 'Price not listed' : '$' + Number(i.price).toLocaleString('en-US', { maximumFractionDigits: 2 }), 'price'));
+  c.appendChild(i.granted ? el('span', 'Granted', 'badge') : i.picked ? el('span', 'Picked', 'badge') : el('span', i.price === null ? 'Price not listed' : '$' + Number(i.price).toLocaleString('en-US', { maximumFractionDigits: 2 }), 'price'));
   var h = el('h3', ''), t = btn(i.name, function () {});
   t.className = 'name';
   h.appendChild(t); c.appendChild(h);
@@ -198,10 +203,18 @@ function card(i) {
 
 function actions(i, f) {
   if (!canEdit()) return;
+  f.appendChild(btn(i.granted ? 'Put back on the list' : 'Granted', function () {
+    publish(ITEMS.map(function (x) {
+      if (x.id !== i.id) return x;
+      var c = copyItem(x);
+      if (i.granted) delete c.granted; else c.granted = true;
+      return c;
+    }));
+  }));
   f.appendChild(btn(i.hidden ? 'Show again' : 'Hide', function () {
     publish(ITEMS.map(function (x) {
       if (x.id !== i.id) return x;
-      var c = {}; for (var k in x) c[k] = x[k];
+      var c = copyItem(x);
       if (i.hidden) delete c.hidden; else c.hidden = true;
       return c;
     }));
@@ -264,13 +277,16 @@ function render() {
   $('filters').hidden = me || locked;
   $('clothesnote').hidden = locked || me || cat !== 'Clothes';
   $('shoesnote').hidden = locked || me || cat !== 'Shoes';
+  $('grantedbar').hidden = locked || t.k !== 'granted';
   if (locked) {
     fill($('list'), []);
     $('lockhint').textContent = t.k === 'sisters'
       ? 'Sisters list. Enter the sisters password.'
       : t.k === 'hidden'
         ? 'Hidden list. Enter your password.'
-        : 'Adding and removing items. Enter your password.';
+        : t.k === 'granted'
+          ? 'Granted wishes. Enter your password.'
+          : 'Adding and removing items. Enter your password.';
     return;
   }
   if (me) return;
@@ -286,14 +302,17 @@ function render() {
   $('catpick').onchange = function () { cat = this.value; render(); };
   var r = PRICES.filter(function (p) { return p[0] === price; })[0];
   var shown = view().filter(function (i) {
-    return (t.k === 'hidden' ? !!i.hidden : !i.hidden && t.f(i))
+    return (t.k === 'hidden' ? !!i.hidden && !i.granted : t.k === 'granted' ? !!i.granted : !i.hidden && t.f(i))
       && (cat === 'any' || catKey(i) === cat)
       && (price === 'any' || (i.price !== null && i.price >= r[2] && i.price < r[3]));
   });
   if (sort) shown.sort(function (a, b) { return sort * ((a.price || 0) - (b.price || 0)); });
+  var grantedCount = view().filter(function (i) { return !!i.granted; }).length;
+  $('cleagranted').hidden = t.k !== 'granted' || !grantedCount;
+  $('cleagranted').textContent = armed === 'granted-all' ? 'Tap again to delete granted wishes' : 'Delete granted wishes';
   var grid = el('div', '', 'grid');
   shown.forEach(function (i) { grid.appendChild(card(i)); });
-  fill($('list'), shown.length ? [el('p', 'Tap a box to see more.', 'msg tip'), grid] : [el('p', 'No wishes here yet.', 'msg')]);
+  fill($('list'), shown.length ? [el('p', 'Tap a box to see more.', 'msg tip'), grid] : [el('p', t.k === 'granted' ? 'No granted wishes yet. Open a wish and tap Granted after you receive it.' : 'No wishes here yet.', 'msg')]);
 }
 
 function go(k) {
@@ -305,6 +324,12 @@ function go(k) {
 }
 
 $('sort').onchange = function (e) { sort = +e.target.value; render(); };
+$('cleagranted').onclick = function () {
+  if (!canEdit()) return;
+  if (armed !== 'granted-all') { armed = 'granted-all'; render(); return; }
+  armed = null;
+  publish(ITEMS.filter(function (x) { return !x.granted; }));
+};
 $('menubtn').onclick = function () {
   var o = $('tabs').hidden;
   $('tabs').hidden = !o;
@@ -323,7 +348,7 @@ $('lock').onsubmit = function (e) {
       render();
       return;
     }
-    if ((tab === 'hidden' || tab === 'me') && hex === ownerHash) {
+    if ((tab === 'hidden' || tab === 'granted' || tab === 'me') && hex === ownerHash) {
       unlocked.owner = true;
       unlocked.sisters = true;
       try { sessionStorage.setItem('wl-owner', '1'); sessionStorage.setItem('wl-sisters', '1'); } catch (err) {}
@@ -352,6 +377,8 @@ $('form').onsubmit = function (e) {
   publish(editing ? ITEMS.map(function (x) {
     if (x.id !== editing) return x;
     if (x.snote && i.sisters) i.snote = x.snote;
+    if (x.granted) i.granted = true;
+    if (x.picked) i.picked = true;
     return i;
   }) : ITEMS.concat([i]));
   editing = null;

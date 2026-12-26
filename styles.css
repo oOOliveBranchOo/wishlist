@@ -118,3 +118,6 @@ nav{left:auto;right:0;top:52px;width:min(280px,calc(100vw - 20px));max-height:70
 .install kbd { font: 600 13px var(--display); background: #fdf9f6; border: 1px solid var(--line); padding: 1px 6px; }
 nav button .lockmark { font-style: normal; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--rosedark); }
 #pwmsg { min-height: 1.2em; }
+#grantedbar { text-align: center; }
+#grantedbar p { margin: 0 0 10px; }
+#grantedbar[hidden], #cleagranted[hidden] { display: none !important; }
